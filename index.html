@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizá tu Creatividad — Comandá tu Creatividad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violeta:#7B62F2;
+  --violeta-dark:#5C46D9;
+  --lavanda:#B4ACFF;
+  --menta:#6BFFA9;
+  --crema:#FAF8FF;
+  --tinta:#221A3D;
+  --tinta-soft:#5C5478;
+  --border:#E4DFFF;
+  --white:#FFFFFF;
+  --radius:18px;
+  --shadow:0 4px 18px -8px rgba(34,26,61,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Poppins',sans-serif;background:var(--crema);color:var(--tinta);min-height:100vh;}
+
+/* ─── HEADER ─── */
+.app-header{
+  background:linear-gradient(135deg,#8C76F5 0%,var(--violeta) 55%,#6B52E0 100%);
+  padding:28px 32px 0;
+  position:relative;
+  overflow:hidden;
+}
+.app-header::before{
+  content:"";position:absolute;width:280px;height:280px;top:-130px;right:-80px;
+  background:radial-gradient(circle,rgba(255,255,255,0.18),transparent 70%);border-radius:50%;
+}
+.app-header::after{
+  content:"";position:absolute;width:180px;height:180px;bottom:-90px;left:-50px;
+  background:radial-gradient(circle,rgba(107,255,169,0.2),transparent 70%);border-radius:50%;
+}
+.header-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:relative;z-index:1;margin-bottom:24px;
+  flex-wrap:wrap;gap:16px;
+}
+.header-brand .eyebrow{
+  font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.75);margin-bottom:4px;
+}
+.header-brand h1{
+  font-size:clamp(22px,4vw,34px);font-weight:800;color:white;letter-spacing:-0.02em;line-height:1.1;
+}
+.header-brand h1 span{color:var(--menta);}
+.week-nav{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.15);border-radius:999px;padding:8px 16px;
+}
+.week-nav button{
+  background:none;border:none;color:white;font-size:16px;cursor:pointer;
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  transition:background 0.15s;
+}
+.week-nav button:hover{background:rgba(255,255,255,0.2);}
+.week-label{font-size:13px;font-weight:600;color:white;min-width:160px;text-align:center;}
+
+/* ─── TABS ─── */
+.tabs{
+  display:flex;gap:4px;
+  position:relative;z-index:1;
+}
+.tab{
+  padding:11px 22px;border-radius:14px 14px 0 0;
+  font-size:14px;font-weight:600;cursor:pointer;
+  color:rgba(255,255,255,0.65);
+  border:none;background:rgba(255,255,255,0.12);
+  font-family:'Poppins',sans-serif;
+  transition:all 0.2s ease;
+}
+.tab.active{background:var(--crema);color:var(--violeta);}
+.tab:hover:not(.active){color:white;background:rgba(255,255,255,0.2);}
+
+/* ─── PANELS ─── */
+.panel{display:none;padding:28px 24px 60px;}
+.panel.active{display:block;}
+
+/* ─── TRELLO ─── */
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  align-items:start;
+}
+@media(max-width:700px){.board{grid-template-columns:1fr;}}
+
+.column{
+  background:white;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  min-height:200px;
+}
+.column-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.column-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:700;
+}
+.column-dot{width:10px;height:10px;border-radius:50%;}
+.col-todo .column-dot{background:#B4ACFF;}
+.col-doing .column-dot{background:#7B62F2;}
+.col-done .column-dot{background:#6BFFA9;}
+.col-count{
+  font-size:12px;font-weight:600;
+  background:var(--crema);color:var(--tinta-soft);
+  border-radius:999px;padding:2px 9px;
+}
+.add-card-btn{
+  width:100%;margin-top:10px;
+  padding:9px;border-radius:12px;
+  border:1.5px dashed var(--border);
+  background:none;color:var(--tinta-soft);
+  font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.15s;
+}
+.add-card-btn:hover{border-color:var(--violeta);color:var(--violeta);background:#F5F3FF;}
+
+/* Card */
+.card{
+  background:var(--crema);
+  border:1.5px solid var(--border);
+  border-radius:14px;padding:13px 14px;
+  margin-bottom:10px;
+  cursor:grab;
+  transition:box-shadow 0.15s,transform 0.15s;
+  position:relative;
+}
+.card:active{cursor:grabbing;}
+.card.dragging{opacity:0.4;transform:scale(0.97);}
+.card.drag-over{border-color:var(--violeta);box-shadow:0 0 0 2px rgba(123,98,242,0.3);}
+.card-tag{
+  display:inline-block;
+  font-size:11px;font-weight:600;
+  padding:2px 9px;border-radius:999px;
+  margin-bottom:7px;
+}
+.card-text{font-size:13.5px;font-weight:500;line-height:1.4;margin-bottom:8px;}
+.card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-date{font-size:11.5px;color:var(--tinta-soft);}
+.card-del{
+  background:none;border:none;color:#C4BCEE;cursor:pointer;
+  font-size:16px;line-height:1;padding:0;transition:color 0.15s;
+}
+.card-del:hover{color:#FF5C5C;}
+.drop-zone{
+  min-height:10px;border-radius:10px;
+  transition:all 0.15s;
+}
+.drop-zone.active{min-height:52px;background:#F0EDFF;border:1.5px dashed var(--lavanda);}
+
+/* New card form */
+.new-card-form{
+  background:#F5F3FF;
+  border:1.5px solid var(--border);
+  border-radius:14px;padding:12px;
+  margin-bottom:10px;
+  display:none;
+}
+.new-card-form.open{display:block;}
+.new-card-form textarea{
+  width:100%;font-family:'Poppins',sans-serif;font-size:13px;
+  border:1.5px solid var(--border);border-radius:10px;
+  padding:9px 11px;resize:none;height:68px;
+  background:white;color:var(--tinta);outline:none;
+}
+.new-card-form textarea:focus{border-color:var(--violeta);}
+.form-row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;}
+.tag-select{
+  font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:6px 8px;background:white;color:var(--tinta);cursor:pointer;flex:1;
+}
+.form-date{
+  font-family:'Poppins',sans-serif;font-size:12px;
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:6px 8px;background:white;color:var(--tinta);cursor:pointer;flex:1;
+}
+.form-btns{display:flex;gap:6px;margin-top:8px;}
+.btn-sm{
+  font-family:'Poppins',sans-serif;font-size:12.5px;font-weight:600;
+  padding:7px 14px;border-radius:999px;cursor:pointer;border:none;
+}
+.btn-sm.primary{background:var(--violeta);color:white;}
+.btn-sm.primary:hover{background:var(--violeta-dark);}
+.btn-sm.cancel{background:white;color:var(--tinta-soft);border:1.5px solid var(--border);}
+
+/* ─── CALENDARIO ─── */
+.cal-week{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:12px;
+}
+@media(max-width:900px){.cal-week{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:560px){.cal-week{grid-template-columns:repeat(2,1fr);}}
+
+.cal-day{
+  background:white;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.cal-day-header{
+  padding:10px 12px 8px;
+  border-bottom:1.5px solid var(--border);
+}
+.cal-day-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--tinta-soft);}
+.cal-day-num{font-size:22px;font-weight:800;color:var(--tinta);line-height:1;}
+.cal-day.today .cal-day-header{background:var(--violeta);}
+.cal-day.today .cal-day-name,.cal-day.today .cal-day-num{color:white;}
+.cal-day-body{padding:10px;}
+
+/* Post slot */
+.post-slot{
+  background:var(--crema);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:8px;
+  border:1.5px solid var(--border);
+  position:relative;
+}
+.post-img-wrap{
+  width:100%;
+  aspect-ratio:1/1;
+  background:#F0EDFF;
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+}
+.post-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.post-img-placeholder{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--tinta-soft);gap:4px;font-size:11px;font-weight:600;
+}
+.post-img-placeholder .icon{font-size:22px;}
+.post-img-wrap input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+}
+.post-body{padding:8px;}
+.post-link-input{
+  width:100%;font-family:'Poppins',sans-serif;font-size:11.5px;
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:6px 8px;background:white;color:var(--tinta);outline:none;
+  margin-bottom:6px;
+}
+.post-link-input:focus{border-color:var(--violeta);}
+.post-copy{
+  width:100%;font-family:'Poppins',sans-serif;font-size:11.5px;
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:6px 8px;resize:none;height:56px;
+  background:white;color:var(--tinta);outline:none;
+}
+.post-copy:focus{border-color:var(--violeta);}
+.post-del{
+  position:absolute;top:4px;right:4px;
+  width:22px;height:22px;border-radius:50%;
+  background:white;border:none;cursor:pointer;
+  color:#C4BCEE;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.12);
+  transition:color 0.15s;
+}
+.post-del:hover{color:#FF5C5C;}
+.add-post-btn{
+  width:100%;padding:8px;border-radius:10px;
+  border:1.5px dashed var(--border);
+  background:none;color:var(--tinta-soft);
+  font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.15s;
+}
+.add-post-btn:hover{border-color:var(--violeta);color:var(--violeta);background:#F5F3FF;}
+
+/* toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--tinta);color:white;
+  padding:11px 22px;border-radius:999px;
+  font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;
+  transition:all 0.3s ease;z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+footer.brand-band{
+  text-align:center;font-size:12px;color:var(--tinta-soft);
+  letter-spacing:0.04em;margin-top:40px;
+}
+footer.brand-band b{color:var(--violeta);}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="eyebrow">Bloque 5 — Comandá tu Creatividad</div>
+      <h1>Organizá tu <span>Creatividad</span></h1>
+    </div>
+    <div class="week-nav">
+      <button id="prevWeek" title="Semana anterior">‹</button>
+      <span class="week-label" id="weekLabel">—</span>
+      <button id="nextWeek" title="Semana siguiente">›</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="tareas">📋 Tareas</button>
+    <button class="tab" data-tab="calendario">📅 Calendario de contenido</button>
+  </div>
+</div>
+
+<div class="panel active" id="panel-tareas">
+  <div class="board" id="board">
+    <div class="column col-todo" data-col="todo">
+      <div class="column-header">
+        <div class="column-title"><div class="column-dot"></div>Por hacer</div>
+        <span class="col-count" id="count-todo">0</span>
+      </div>
+      <div class="cards-wrap" id="cards-todo"></div>
+      <div class="drop-zone" data-col="todo"></div>
+      <div class="new-card-form" id="form-todo">
+        <textarea placeholder="¿Qué tenés que hacer?" id="textarea-todo"></textarea>
+        <div class="form-row">
+          <select class="tag-select" id="tag-todo">
+            <option value="">Sin etiqueta</option>
+            <option value="diseño">🎨 Diseño</option>
+            <option value="contenido">📝 Contenido</option>
+            <option value="video">🎬 Video</option>
+            <option value="admin">⚙️ Admin</option>
+            <option value="marca">✨ Marca</option>
+          </select>
+          <input type="date" class="form-date" id="date-todo">
+        </div>
+        <div class="form-btns">
+          <button class="btn-sm primary" onclick="saveCard('todo')">Agregar</button>
+          <button class="btn-sm cancel" onclick="closeForm('todo')">Cancelar</button>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="openForm('todo')">+ Agregar tarea</button>
+    </div>
+
+    <div class="column col-doing" data-col="doing">
+      <div class="column-header">
+        <div class="column-title"><div class="column-dot"></div>En progreso</div>
+        <span class="col-count" id="count-doing">0</span>
+      </div>
+      <div class="cards-wrap" id="cards-doing"></div>
+      <div class="drop-zone" data-col="doing"></div>
+      <div class="new-card-form" id="form-doing">
+        <textarea placeholder="¿Qué tenés que hacer?" id="textarea-doing"></textarea>
+        <div class="form-row">
+          <select class="tag-select" id="tag-doing">
+            <option value="">Sin etiqueta</option>
+            <option value="diseño">🎨 Diseño</option>
+            <option value="contenido">📝 Contenido</option>
+            <option value="video">🎬 Video</option>
+            <option value="admin">⚙️ Admin</option>
+            <option value="marca">✨ Marca</option>
+          </select>
+          <input type="date" class="form-date" id="date-doing">
+        </div>
+        <div class="form-btns">
+          <button class="btn-sm primary" onclick="saveCard('doing')">Agregar</button>
+          <button class="btn-sm cancel" onclick="closeForm('doing')">Cancelar</button>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="openForm('doing')">+ Agregar tarea</button>
+    </div>
+
+    <div class="column col-done" data-col="done">
+      <div class="column-header">
+        <div class="column-title"><div class="column-dot"></div>Listo ✓</div>
+        <span class="col-count" id="count-done">0</span>
+      </div>
+      <div class="cards-wrap" id="cards-done"></div>
+      <div class="drop-zone" data-col="done"></div>
+      <div class="new-card-form" id="form-done">
+        <textarea placeholder="¿Qué tenés que hacer?" id="textarea-done"></textarea>
+        <div class="form-row">
+          <select class="tag-select" id="tag-done">
+            <option value="">Sin etiqueta</option>
+            <option value="diseño">🎨 Diseño</option>
+            <option value="contenido">📝 Contenido</option>
+            <option value="video">🎬 Video</option>
+            <option value="admin">⚙️ Admin</option>
+            <option value="marca">✨ Marca</option>
+          </select>
+          <input type="date" class="form-date" id="date-done">
+        </div>
+        <div class="form-btns">
+          <button class="btn-sm primary" onclick="saveCard('done')">Agregar</button>
+          <button class="btn-sm cancel" onclick="closeForm('done')">Cancelar</button>
+        </div>
+      </div>
+      <button class="add-card-btn" onclick="openForm('done')">+ Agregar tarea</button>
+    </div>
+  </div>
+  <footer class="brand-band" style="margin-top:40px;">Comandá tu Creatividad — <b>Estudio Clericó</b></footer>
+</div>
+
+<div class="panel" id="panel-calendario">
+  <div class="cal-week" id="calWeek"></div>
+  <footer class="brand-band" style="margin-top:40px;">Comandá tu Creatividad — <b>Estudio Clericó</b></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────── STORAGE ───────────
+const STORAGE_CARDS = 'clerico_organizate_cards_v1';
+const STORAGE_POSTS = 'clerico_organizate_posts_v1';
+
+function loadJSON(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function saveJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+// ─────────── TABS ───────────
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ─────────── TOAST ───────────
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ─────────── SEMANA ───────────
+let weekOffset = 0;
+const DAYS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+function getWeekStart(offset){
+  const d = new Date();
+  const day = d.getDay();
+  d.setDate(d.getDate() - day + offset * 7);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function formatDateKey(d){ return d.toISOString().slice(0,10); }
+
+function updateWeekLabel(){
+  const start = getWeekStart(weekOffset);
+  const end = new Date(start); end.setDate(end.getDate()+6);
+  document.getElementById('weekLabel').textContent =
+    `${start.getDate()} ${MONTHS[start.getMonth()]} — ${end.getDate()} ${MONTHS[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+document.getElementById('prevWeek').addEventListener('click',()=>{ weekOffset--; updateWeekLabel(); renderCalendar(); });
+document.getElementById('nextWeek').addEventListener('click',()=>{ weekOffset++; updateWeekLabel(); renderCalendar(); });
+
+// ─────────── TAGS ───────────
+const TAG_STYLES = {
+  '':        { bg:'#F0EDFF', color:'#7B62F2' },
+  'diseño':  { bg:'#EDE9FF', color:'#7B62F2' },
+  'contenido':{ bg:'#E8FFF4', color:'#1A9D63' },
+  'video':   { bg:'#FFF4E6', color:'#D97706' },
+  'admin':   { bg:'#F1F5F9', color:'#475569' },
+  'marca':   { bg:'#FDF4FF', color:'#A855F7' },
+};
+const TAG_LABELS = {
+  '':'',
+  'diseño':'🎨 Diseño','contenido':'📝 Contenido',
+  'video':'🎬 Video','admin':'⚙️ Admin','marca':'✨ Marca'
+};
+
+// ─────────── CARDS STATE ───────────
+let cards = loadJSON(STORAGE_CARDS, { todo:[], doing:[], done:[] });
+let draggingId = null;
+
+function saveCards(){ saveJSON(STORAGE_CARDS, cards); }
+
+function renderCards(){
+  ['todo','doing','done'].forEach(col=>{
+    const wrap = document.getElementById('cards-'+col);
+    wrap.innerHTML = '';
+    cards[col].forEach(card=>{
+      wrap.appendChild(buildCard(card, col));
+    });
+    document.getElementById('count-'+col).textContent = cards[col].length;
+  });
+  updateDropZones();
+}
+
+function buildCard(card, col){
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.draggable = true;
+  div.dataset.id = card.id;
+  div.dataset.col = col;
+
+  const style = TAG_STYLES[card.tag] || TAG_STYLES[''];
+  const tagLabel = TAG_LABELS[card.tag] || '';
+
+  div.innerHTML = `
+    ${tagLabel ? `<div class="card-tag" style="background:${style.bg};color:${style.color}">${tagLabel}</div>` : ''}
+    <div class="card-text">${card.text}</div>
+    <div class="card-footer">
+      <span class="card-date">${card.date ? '📅 '+card.date : ''}</span>
+      <button class="card-del" onclick="deleteCard('${card.id}','${col}')">×</button>
+    </div>
+  `;
+
+  div.addEventListener('dragstart', e=>{
+    draggingId = card.id;
+    div.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  div.addEventListener('dragend', ()=>{
+    div.classList.remove('dragging');
+    draggingId = null;
+    document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('active'));
+    document.querySelectorAll('.card').forEach(c=>c.classList.remove('drag-over'));
+  });
+
+  div.addEventListener('dragover', e=>{ e.preventDefault(); div.classList.add('drag-over'); });
+  div.addEventListener('dragleave', ()=> div.classList.remove('drag-over'));
+  div.addEventListener('drop', e=>{
+    e.preventDefault();
+    div.classList.remove('drag-over');
+    if(draggingId && draggingId !== card.id){
+      moveCardBefore(draggingId, card.id, col);
+    }
+  });
+
+  return div;
+}
+
+function updateDropZones(){
+  document.querySelectorAll('.drop-zone').forEach(zone=>{
+    const col = zone.dataset.col;
+    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('active'); });
+    zone.addEventListener('dragleave', ()=> zone.classList.remove('active'));
+    zone.addEventListener('drop', e=>{
+      e.preventDefault();
+      zone.classList.remove('active');
+      if(draggingId) moveCardToCol(draggingId, col);
+    });
+  });
+}
+
+function moveCardToCol(id, toCol){
+  let card = null;
+  ['todo','doing','done'].forEach(col=>{
+    const idx = cards[col].findIndex(c=>c.id===id);
+    if(idx !== -1){ card = cards[col].splice(idx,1)[0]; }
+  });
+  if(card){ cards[toCol].push(card); saveCards(); renderCards(); }
+}
+
+function moveCardBefore(dragId, targetId, targetCol){
+  let card = null;
+  ['todo','doing','done'].forEach(col=>{
+    const idx = cards[col].findIndex(c=>c.id===dragId);
+    if(idx !== -1){ card = cards[col].splice(idx,1)[0]; }
+  });
+  if(!card) return;
+  const targetIdx = cards[targetCol].findIndex(c=>c.id===targetId);
+  if(targetIdx !== -1){ cards[targetCol].splice(targetIdx,0,card); }
+  else { cards[targetCol].push(card); }
+  saveCards(); renderCards();
+}
+
+function deleteCard(id, col){
+  cards[col] = cards[col].filter(c=>c.id!==id);
+  saveCards(); renderCards();
+}
+
+// Forms
+function openForm(col){
+  document.getElementById('form-'+col).classList.add('open');
+  document.getElementById('textarea-'+col).focus();
+}
+function closeForm(col){
+  document.getElementById('form-'+col).classList.remove('open');
+  document.getElementById('textarea-'+col).value = '';
+  document.getElementById('tag-'+col).value = '';
+  document.getElementById('date-'+col).value = '';
+}
+function saveCard(col){
+  const text = document.getElementById('textarea-'+col).value.trim();
+  if(!text){ showToast('Escribí algo primero'); return; }
+  const tag = document.getElementById('tag-'+col).value;
+  const date = document.getElementById('date-'+col).value;
+  const card = { id: Date.now()+'', text, tag, date };
+  cards[col].push(card);
+  saveCards(); renderCards();
+  closeForm(col);
+  showToast('Tarea agregada');
+}
+
+// ─────────── CALENDARIO ───────────
+let posts = loadJSON(STORAGE_POSTS, {});
+function savePosts(){ saveJSON(STORAGE_POSTS, posts); }
+
+function renderCalendar(){
+  const wrap = document.getElementById('calWeek');
+  wrap.innerHTML = '';
+  const today = formatDateKey(new Date());
+
+  for(let i=0; i<7; i++){
+    const d = getWeekStart(weekOffset);
+    d.setDate(d.getDate()+i);
+    const key = formatDateKey(d);
+    const isToday = key === today;
+
+    const col = document.createElement('div');
+    col.className = 'cal-day' + (isToday ? ' today' : '');
+
+    col.innerHTML = `
+      <div class="cal-day-header">
+        <div class="cal-day-name">${DAYS[d.getDay()]}</div>
+        <div class="cal-day-num">${d.getDate()}</div>
+      </div>
+      <div class="cal-day-body" id="day-${key}"></div>
+    `;
+    wrap.appendChild(col);
+
+    const body = col.querySelector('.cal-day-body');
+    const dayPosts = posts[key] || [];
+    dayPosts.forEach(post=>{
+      body.appendChild(buildPostSlot(key, post.id, post));
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-post-btn';
+    addBtn.textContent = '+ Post';
+    addBtn.addEventListener('click', ()=> addPost(key));
+    body.appendChild(addBtn);
+  }
+}
+
+function buildPostSlot(dateKey, postId, postData={}){
+  const slot = document.createElement('div');
+  slot.className = 'post-slot';
+  slot.dataset.postId = postId;
+
+  // Imagen / upload
+  const imgWrap = document.createElement('div');
+  imgWrap.className = 'post-img-wrap';
+
+  if(postData.img){
+    const img = document.createElement('img');
+    img.src = postData.img;
+    imgWrap.appendChild(img);
+  } else {
+    const ph = document.createElement('div');
+    ph.className = 'post-img-placeholder';
+    ph.innerHTML = `<div class="icon">📸</div><div>Subí tu pieza</div>`;
+    imgWrap.appendChild(ph);
+  }
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      updatePost(dateKey, postId, { img: ev.target.result });
+      imgWrap.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      imgWrap.appendChild(img);
+      imgWrap.appendChild(fileInput);
+    };
+    reader.readAsDataURL(file);
+  });
+  imgWrap.appendChild(fileInput);
+  slot.appendChild(imgWrap);
+
+  // Body
+  const body = document.createElement('div');
+  body.className = 'post-body';
+
+  const linkInput = document.createElement('input');
+  linkInput.type = 'url';
+  linkInput.className = 'post-link-input';
+  linkInput.placeholder = '🔗 Link de la pieza (opcional)';
+  linkInput.value = postData.link || '';
+  linkInput.addEventListener('change', ()=> updatePost(dateKey, postId, { link: linkInput.value }));
+
+  const copyArea = document.createElement('textarea');
+  copyArea.className = 'post-copy';
+  copyArea.placeholder = 'Copy del posteo…';
+  copyArea.value = postData.copy || '';
+  copyArea.addEventListener('input', ()=> updatePost(dateKey, postId, { copy: copyArea.value }));
+
+  body.appendChild(linkInput);
+  body.appendChild(copyArea);
+  slot.appendChild(body);
+
+  // Borrar
+  const delBtn = document.createElement('button');
+  delBtn.className = 'post-del';
+  delBtn.innerHTML = '×';
+  delBtn.title = 'Eliminar post';
+  delBtn.addEventListener('click', ()=> deletePost(dateKey, postId));
+  slot.appendChild(delBtn);
+
+  return slot;
+}
+
+function addPost(dateKey){
+  if(!posts[dateKey]) posts[dateKey] = [];
+  const id = Date.now()+'';
+  posts[dateKey].push({ id, img:'', link:'', copy:'' });
+  savePosts();
+  const body = document.getElementById('day-'+dateKey);
+  const addBtn = body.querySelector('.add-post-btn');
+  const slot = buildPostSlot(dateKey, id, {});
+  body.insertBefore(slot, addBtn);
+}
+
+function updatePost(dateKey, postId, changes){
+  if(!posts[dateKey]) return;
+  const post = posts[dateKey].find(p=>p.id===postId);
+  if(post){ Object.assign(post, changes); savePosts(); }
+}
+
+function deletePost(dateKey, postId){
+  if(!posts[dateKey]) return;
+  posts[dateKey] = posts[dateKey].filter(p=>p.id!==postId);
+  savePosts();
+  const slot = document.querySelector(`.post-slot[data-post-id="${postId}"]`);
+  if(slot) slot.remove();
+}
+
+// ─────────── INIT ───────────
+updateWeekLabel();
+renderCards();
+renderCalendar();
+</script>
+</body>
+</html>
