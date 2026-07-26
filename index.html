@@ -163,6 +163,19 @@ body{font-family:'Poppins',sans-serif;background:var(--crema);color:var(--tinta)
 }
 .drop-zone.active{min-height:52px;background:#F0EDFF;border:1.5px dashed var(--lavanda);}
 
+/* Completado -> desaparece */
+@keyframes cardCompletePulse{
+  0%{ box-shadow:0 0 0 0 rgba(107,255,169,0.5); border-color:var(--border); }
+  40%{ box-shadow:0 0 0 4px rgba(107,255,169,0.35); border-color:var(--menta); }
+  100%{ box-shadow:0 0 0 0 rgba(107,255,169,0); border-color:var(--border); }
+}
+@keyframes cardCompleteOut{
+  0%{ opacity:1; transform:scale(1) translateY(0); max-height:200px; }
+  100%{ opacity:0; transform:scale(0.92) translateY(-6px); max-height:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-width:0; }
+}
+.card.card-complete-in{ animation:cardCompletePulse 0.9s ease; }
+.card.card-complete-out{ animation:cardCompleteOut 0.5s ease forwards; overflow:hidden; }
+
 /* New card form */
 .new-card-form{
   background:#F5F3FF;
@@ -559,13 +572,19 @@ function updateDropZones(){
   });
 }
 
+const DONE_AUTOCLEAR_MS = 1600; // cuánto se ve la tarjeta en "Listo" antes de desaparecer
+
 function moveCardToCol(id, toCol){
   let card = null;
   ['todo','doing','done'].forEach(col=>{
     const idx = cards[col].findIndex(c=>c.id===id);
     if(idx !== -1){ card = cards[col].splice(idx,1)[0]; }
   });
-  if(card){ cards[toCol].push(card); saveCards(); renderCards(); }
+  if(card){
+    cards[toCol].push(card);
+    saveCards(); renderCards();
+    if(toCol === 'done') scheduleAutoRemove(card.id);
+  }
 }
 
 function moveCardBefore(dragId, targetId, targetCol){
@@ -579,6 +598,31 @@ function moveCardBefore(dragId, targetId, targetCol){
   if(targetIdx !== -1){ cards[targetCol].splice(targetIdx,0,card); }
   else { cards[targetCol].push(card); }
   saveCards(); renderCards();
+  if(targetCol === 'done') scheduleAutoRemove(card.id);
+}
+
+// Cuando una tarjeta llega a "Listo": pulsa en verde y luego se borra sola
+function scheduleAutoRemove(id, delay = DONE_AUTOCLEAR_MS){
+  const cardEl = document.querySelector('.card[data-id="'+id+'"]');
+  if(cardEl) cardEl.classList.add('card-complete-in');
+
+  setTimeout(()=>{
+    const el = document.querySelector('.card[data-id="'+id+'"]');
+    const stillThere = cards.done.some(c=>c.id===id);
+    if(!stillThere) return; // ya se movió o borró de otra forma
+
+    if(el){
+      el.classList.remove('card-complete-in');
+      el.classList.add('card-complete-out');
+      el.addEventListener('animationend', ()=>{
+        cards.done = cards.done.filter(c=>c.id!==id);
+        saveCards(); renderCards();
+      }, { once:true });
+    } else {
+      cards.done = cards.done.filter(c=>c.id!==id);
+      saveCards(); renderCards();
+    }
+  }, delay);
 }
 
 function deleteCard(id, col){
@@ -607,6 +651,7 @@ function saveCard(col){
   saveCards(); renderCards();
   closeForm(col);
   showToast('Tarea agregada');
+  if(col === 'done') scheduleAutoRemove(card.id);
 }
 
 // ─────────── CALENDARIO ───────────
@@ -751,6 +796,14 @@ function deletePost(dateKey, postId){
 updateWeekLabel();
 renderCards();
 renderCalendar();
+
+// Si ya había tarjetas acumuladas en "Listo" de antes, las vamos limpiando
+// una por una con una pequeña animación, para no vaciar la columna de golpe.
+(function clearLegacyDoneCards(){
+  cards.done.slice().forEach((c, i)=>{
+    scheduleAutoRemove(c.id, 900 + i * 500);
+  });
+})();
 </script>
 </body>
 </html>
